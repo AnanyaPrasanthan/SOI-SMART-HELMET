@@ -1,0 +1,5 @@
+| Helmet             | Alcohol     | Output State | LEDs                    | Buzzer  |
+| ------------------ | ----------- | ------------ | ----------------------- | ------- |
+| Released (Worn)    | Low (<300)  | SAFE         |  Green +  Yellow ON     |  Off    |
+| Released (Worn)    | High (>300) | UNSAFE       |  Red ON                 |  Beep   |
+| Pressed (Not worn) | Any         | UNSAFE       |  Red ON                 |  Beep   |

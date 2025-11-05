@@ -1,0 +1,74 @@
+// SMART HELMET FOR ALCOHOL DETECTION - FINAL CODE (BUTTON RELEASED = HELMET WORN)
+// Components:
+// Potentiometer (A0) -> Alcohol Sensor Simulation
+// Pushbutton (D2) -> Helmet Sensor (RELEASED = WORN)
+// Buzzer (D8)
+// Red LED (D9) -> Unsafe Indicator
+// Green LED (D10) -> Safe Indicator
+// Yellow LED (D11) -> Ignition / Relay Simulation
+
+const int mqPin = A0;
+const int helmetPin = 2;
+const int buzzerPin = 8;
+const int redLed = 9;
+const int greenLed = 10;
+const int relayLed = 11;
+
+const int ALCOHOL_THRESHOLD = 300; // Adjust as per sensitivity (0–1023)
+unsigned long lastBuzz = 0;
+const unsigned long buzzDelay = 1000;
+
+void setup() {
+  pinMode(mqPin, INPUT);
+  pinMode(helmetPin, INPUT_PULLUP); // Internal pull-up: HIGH = not pressed, LOW = pressed
+  pinMode(buzzerPin, OUTPUT);
+  pinMode(redLed, OUTPUT);
+  pinMode(greenLed, OUTPUT);
+  pinMode(relayLed, OUTPUT);
+
+  Serial.begin(9600);
+  Serial.println("SMART HELMET FOR ALCOHOL DETECTION SYSTEM");
+  Serial.println("Button RELEASED = Helmet WORN | Button PRESSED = Helmet NOT WORN");
+  Serial.println("--------------------------------------------------------------");
+}
+
+void loop() {
+  int alcoholValue = analogRead(mqPin);
+
+  // Helmet worn when button is NOT pressed (HIGH)
+  bool helmetWorn = (digitalRead(helmetPin) == HIGH);
+  bool alcoholDetected = (alcoholValue > ALCOHOL_THRESHOLD);
+
+  // Display status in Serial Monitor
+  Serial.print("Alcohol Sensor: ");
+  Serial.print(alcoholValue);
+  Serial.print(" | Helmet Worn: ");
+  Serial.print(helmetWorn);
+  Serial.print(" | Alcohol Detected: ");
+  Serial.print(alcoholDetected);
+
+  if (helmetWorn && !alcoholDetected) {
+    // SAFE CONDITION
+    Serial.println(" | STATE: SAFE ");
+
+    digitalWrite(greenLed, HIGH);
+    digitalWrite(redLed, LOW);
+    digitalWrite(relayLed, HIGH);  // Ignition ON
+    noTone(buzzerPin);
+  } 
+  else {
+    // UNSAFE CONDITION
+    Serial.println(" | STATE: UNSAFE ");
+
+    digitalWrite(greenLed, LOW);
+    digitalWrite(redLed, HIGH);
+    digitalWrite(relayLed, LOW);   // Ignition OFF
+
+    if (millis() - lastBuzz > buzzDelay) {
+      tone(buzzerPin, 1000, 200);
+      lastBuzz = millis();
+    }
+  }
+
+  delay(300);
+}
